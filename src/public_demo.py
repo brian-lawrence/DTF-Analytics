@@ -3,6 +3,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
+from src.coach_animation import render_animation_html
 from src.coach_view import (LOCATIONS, TACTICS, PRESSURE, PREFERENCES,
                             make_coach_scenario, probability_columns)
 from src.models.threat import LENGTH, WIDTH, NX, NY, coordinates_to_cells
@@ -75,7 +77,8 @@ def _court_2d(p, peak, start):
 
 def _tactic():
     st.header('Where would you guide the ball handler?')
-    st.caption('Fictional coaching scenario · not a game replay or trained-model forecast.')
+    st.caption('Choose a starting position and a defensive plan. Play both scenarios to see where the ball handler might be guided in this fictional example.')
+    st.info('Interactive illustration only — no real player trajectories or trained-model predictions are used here.')
     a,b,c=st.columns([1,1.25,.9])
     location=a.selectbox('Starting position',list(LOCATIONS))
     tactic=b.selectbox('Defensive plan',list(TACTICS),index=1)
@@ -88,25 +91,25 @@ def _tactic():
         st.success(f'In this fictional example, the tactic lowers expected spatial threat by {abs(relative):.1f}%.')
     else:
         st.warning(f'In this fictional example, the tactic raises expected spatial threat by {relative:.1f}%.')
-    a,b,c=st.columns(3)
-    a.metric('Threat before',f"{o['oet']:.3f}",help='Average fictional threat of all possible destinations before changing the distribution.')
-    b.metric('Threat with tactic',f"{o['det']:.3f}",f"{relative:+.1f}%",delta_color='inverse',help='Same threat map, changed hypothetical destination probabilities.')
-    c.metric('Chance of ending near basket',f"{100*s['near_after']:.1f}%",f"{delta:+.1f} pp",delta_color='off',help='Sum of probabilities in cells whose centers are within 15 ft of the attacking rim. pp = percentage points.')
-    st.caption(f"Before the tactic: {100*s['near_before']:.1f}% chance of ending near the basket. Threat is a fictional average scoring value; lower is less dangerous. These are not observed scoring outcomes.")
-    view=st.radio('Court view',['3D court','Top-down court'],horizontal=True)
-    if view=='3D court':
-        st.caption('Drag to rotate; scroll to zoom. Taller and brighter columns mean a more likely next location. Column height is probability, not player height.')
-    else:
-        st.caption('Brighter cells mean a more likely next location. Both courts use the same color scale.')
-    a,b=st.columns(2)
-    peak=float(max(s['off'].max(),s['def'].max())*100)
-    chart=_court_3d if view=='3D court' else _court_2d
-    for col,probs,heading,key in [(a,s['off'],'Before the tactic','before'),(b,s['def'],'With the tactic','after')]:
-        with col:
-            st.subheader(heading)
-            st.plotly_chart(chart(probs,peak,s['start']),use_container_width=True,key='court_'+key,config={'displaylogo':False,'scrollZoom':True})
-    if view=='3D court': st.caption('Orange dot = starting position; white diamond = attacking basket. Marker stems point to their floor locations. Same vertical and color scales in both courts.')
-    else: st.caption('White dot = starting position. Both courts attack left.')
+    st.write(f"**Near the basket:** about {100*s['near_before']:.0f} out of 100 possible destinations before, versus {100*s['near_after']:.0f} with the selected tactic ({delta:+.1f} percentage points).")
+    st.subheader('See the movement')
+    components.html(render_animation_html(s,tactic,pressure),height=600,scrolling=True)
+    st.caption('Press Play, then Player close-up to follow the two figures. Brighter floor zones are more likely endpoints. “Near rim” means a cell center within 15 ft of the attacking basket. A lower threat score means a less dangerous destination in this toy scenario.')
+    with st.expander('Explore the destination probabilities in detail'):
+        view=st.radio('Court view',['3D court','Top-down court'],horizontal=True)
+        if view=='3D court':
+            st.caption('Drag to rotate; scroll to zoom. Taller and brighter columns mean a more likely next location. Column height is probability, not player height.')
+        else:
+            st.caption('Brighter cells mean a more likely next location. Both courts use the same color scale.')
+        a,b=st.columns(2)
+        peak=float(max(s['off'].max(),s['def'].max())*100)
+        chart=_court_3d if view=='3D court' else _court_2d
+        for col,probs,heading,key in [(a,s['off'],'Before the tactic','before'),(b,s['def'],'With the tactic','after')]:
+            with col:
+                st.subheader(heading)
+                st.plotly_chart(chart(probs,peak,s['start']),use_container_width=True,key='court_'+key,config={'displaylogo':False,'scrollZoom':True})
+        if view=='3D court': st.caption('Orange dot = starting position; white diamond = attacking basket. Marker stems point to their floor locations. Same vertical and color scales in both courts.')
+        else: st.caption('White dot = starting position. Both courts attack left.')
     st.subheader('What if this attacker prefers one wing?')
     st.write('A destination that is safe against one attacker may be dangerous against another. Choose a fictional shooting preference to revalue the same movement.')
     preference=st.selectbox('Attacker shooting profile',list(PREFERENCES))
