@@ -21,6 +21,14 @@ Use a separate environment from the dashboard if dependency versions differ.
 
 ## 2. Configure and execute
 
+The easiest command-line entry point (after installation):
+
+```bash
+python scripts/reproduce.py --data-dir /path/to/authorized-dataset
+```
+
+Use a fresh `--output-dir` on repeat runs. This invokes the same portable notebook and saves an executed private notebook for inspection, including on failure. It must not be committed. The runner and replay have not been independently run end-to-end. For stepwise debugging, use the interactive notebook procedure below.
+
 The portable replay has default paths under the repo: `data/opendata-basketball-main` for input and `artifacts/reproduced` for output. Override these before starting Jupyter.
 
 Windows PowerShell:

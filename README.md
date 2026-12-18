@@ -43,10 +43,21 @@ The Streamlit explorer shows offensive and defense-aware probability maps, contr
 
 ## Reproduce and run
 
+**Instant public demo (no competition data needed):**
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+The app automatically opens a demonstration with published aggregate findings and a clearly labelled fictional interactive example if local research exports are absent. It does not load actual tracking, fitted models or player profiles in this mode.
+
+**Full research mode:**
+
 The repository separates the research workflow from the reusable metric functions and dashboard. The original notebook is available without embedded outputs; the portable replay notebook adapts the paths and removes runtime-recovery diagnostics.
 
 1. Obtain the authorized SkillCorner dataset, including real Git LFS tracking files.
-2. Follow [REPRODUCE.md](REPRODUCE.md) to regenerate the research exports with `notebooks/reproduce.ipynb`.
+2. Follow [REPRODUCE.md](REPRODUCE.md) to regenerate the exports with `python scripts/reproduce.py --data-dir /path/to/authorized-dataset`, or run the portable notebook interactively.
 3. Install the dashboard dependencies and launch:
 
 ```bash
@@ -56,7 +67,7 @@ python scripts/verify_artifacts.py
 python -m streamlit run app.py
 ```
 
-Set `DTF_RESEARCH_DIR` to the generated `final_research` directory when using a non-default location. The dashboard runs locally against research exports and does not train models. Nine numerical unit tests, artifact checks and the local application launch passed on the original exports. The adapted replay has not yet been independently rerun end-to-end.
+Set `DTF_RESEARCH_DIR` to the generated `final_research` directory when using a non-default location. The dashboard runs locally against research exports and does not train models. Thirteen numerical unit tests (including four synthetic demo checks), artifact checks and the local application launch passed on the original exports. The adapted replay has not yet been independently rerun end-to-end.
 
 ## Limitations and open-source potential
 

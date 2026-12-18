@@ -4,6 +4,15 @@ This code-only package is designed around the finalized notebook's Cell 272
 dashboard exports and Cell 273 metadata. It does not contain tracking data,
 predictions, model binaries or the original notebook.
 
+## Public demonstration (fresh clone)
+
+```powershell
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+No private artifacts are needed for the public mode. It contains transcribed research aggregates and a synthetic interactive example. Full research mode becomes available when the authorized exports are present. A clean clone does not automatically reproduce fitted models.
+
 ## Windows setup
 
 Extract the contents (not an extra enclosing folder) into your already-created
@@ -60,7 +69,7 @@ without that additional file.
 - Separate personalization, action-disruption and shot-quality views.
 - Coverage-first defender profiles and exact-frame tactical snapshots.
 - Model performance, metric definitions and limitations.
-- An artifact/schema/checksum verification script and nine numerical unit tests.
+- An artifact/schema/checksum verification script and thirteen numerical unit tests.
 - A notebook sanitization helper (not run automatically).
 
 The dashboard never retrains a model. The research notebook is the original

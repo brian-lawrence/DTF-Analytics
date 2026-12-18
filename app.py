@@ -8,20 +8,23 @@ from src.data import DASHBOARD, FINAL, ROOT, COUNTS, MODELS, pair_probabilities,
 from src.metrics.core import funneling, cluster_ci
 from src.visualization.court import heatmap, snapshot
 from src.ui import table, surface, tracking, frame_table, filters, metric_cards, pressure_chart, row_picker
+from src.public_demo import render_demo
 
 st.set_page_config(page_title="Defensive Threat Funneling",page_icon="🏀",layout="wide")
 st.sidebar.title("DTF / Basketball")
 st.sidebar.caption("Analytics Cup 2.0 · ACB tracking")
+missing=[n for n in COUNTS if not (DASHBOARD/f"{n}.parquet").is_file()]
+research_available = not missing
+mode = st.sidebar.radio("Data mode", ["Research exports", "Public demo"] if research_available else ["Public demo"],
+                         index=0, key="data_mode")
+if mode == "Public demo":
+    render_demo(research_available=research_available)
+    st.stop()
+
 st.sidebar.markdown("**10 games · game-held-out evaluation**")
 page=st.sidebar.radio("Explore",["Research overview","Threat & destination","Personalized threat","Possession disruption","Shot quality","Defender profiles","Tactical cases","Model evaluation"],label_visibility="collapsed")
 st.sidebar.divider()
 st.sidebar.caption("Descriptive model comparisons, not causal estimates of points prevented.")
-missing=[n for n in COUNTS if not (DASHBOARD/f"{n}.parquet").is_file()]
-if missing:
-    st.error(f"Research exports are missing from {DASHBOARD}")
-    st.write(missing)
-    st.code("python scripts/verify_artifacts.py",language="powershell")
-    st.stop()
 
 def overview():
     st.title("Defensive Threat Funneling")
