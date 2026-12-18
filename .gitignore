@@ -1,0 +1,36 @@
+﻿# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Research data and artifacts
+data/
+artifacts/
+*.parquet
+*.joblib
+*.npz
+*.pkl
+*.jsonl.gz
+*.zip
+
+# Local configuration
+.env
+.streamlit/secrets.toml
+.vscode/
+requirements-local.txt
+
+# OS files
+.DS_Store
+Thumbs.db
+
+notebooks/research.ipynb
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+*.parquet
+*.joblib
+*.npz
+*.pkl
+.env
